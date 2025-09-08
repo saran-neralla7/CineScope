@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineScope - Movie Discovery App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Reset and Variables */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #0a0e27;
+            --secondary-color: #1a237e;
+            --accent-color: #00e5ff;
+            --text-color: #ffffff;
+            --card-bg: rgba(26, 35, 126, 0.7);
+            --hover-glow: 0 0 15px rgba(0, 229, 255, 0.7);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Global Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 229, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(138, 43, 226, 0.1) 0%, transparent 20%);
+            background-attachment: fixed;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(10, 14, 39, 0.95), rgba(10, 14, 39, 0.8));
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 229, 255, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, var(--accent-color), #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--text-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background: rgba(0, 229, 255, 0.2);
+            box-shadow: var(--hover-glow);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        /* Search Bar Styles */
+        .search-container {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            background: rgba(26, 35, 126, 0.3);
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .search-bar:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: var(--primary-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .search-btn:hover {
+            box-shadow: var(--hover-glow);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        /* Filters Section */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .filter-select {
+            background: rgba(26, 35, 126, 0.5);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 5px rgba(0, 229, 255, 0.3);
+        }
+
+        /* Loading Animation */
+        .loading-container {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .loading {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(0, 229, 255, 0.2);
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Movie Cards Grid */
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .movie-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 229, 255, 0.3);
+            border-color: var(--accent-color);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #1a237e, #0a0e27);
+        }
+
+        .movie-info {
+            padding: 15px;
+        }
+
+        .movie-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .movie-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #ffd700;
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(10, 14, 39, 0.7);
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .favorite-btn:hover {
+            background: rgba(10, 14, 39, 0.9);
+            transform: scale(1.1);
+        }
+
+        .favorite-btn.active {
+            color: #ff4757;
+        }
+
+        /* Movie Details Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            max-width: 900px;
+            margin: 50px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(10, 14, 39, 0.7);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 71, 87, 0.7);
+            transform: scale(1.1);
+        }
+
+        .movie-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-details-poster {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #1a237e, #0a0e27);
+        }
+
+        .movie-details-content {
+            padding: 25px;
+        }
+
+        .movie-details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .movie-details-title {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .movie-details-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+
+        .movie-details-rating {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 229, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .movie-details-section {
+            margin-bottom: 20px;
+        }
+
+        .movie-details-section h3 {
+            margin-bottom: 10px;
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        .movie-details-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .meta-value {
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            opacity: 0.7;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .pagination-btn {
+            background: rgba(26, 35, 126, 0.5);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            color: var(--text-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: rgba(0, 229, 255, 0.2);
+            border-color: var(--accent-color);
+            box-shadow: var(--hover-glow);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Error Message */
+        .error-message {
+            background: rgba(255, 71, 87, 0.2);
+            border: 1px solid rgba(255, 71, 87, 0.5);
+            color: #ff6b81;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .movie-poster {
+                height: 225px;
+            }
+
+            .movie-details {
+                flex-direction: column;
+            }
+
+            .movie-details-poster {
+                height: 300px;
+            }
+
+            .filters {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+
+            .movie-poster {
+                height: 180px;
+            }
+
+            .movie-details-content {
+                padding: 15px;
+            }
+
+            .movie-details-header {
+                flex-direction: column;
+            }
+
+            .movie-details-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-film"></i>
+                    <h1>CineScope</h1>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn active" id="search-tab">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <button class="nav-btn" id="favorites-tab">
+                        <i class="fas fa-heart"></i> Favorites
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Search Section -->
+        <section id="search-section">
+            <div class="search-container">
+                <input type="text" class="search-bar" id="search-input" placeholder="Search for movies...">
+                <button class="search-btn" id="search-button">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="year-filter">Year</label>
+                    <select id="year-filter" class="filter-select">
+                        <option value="">All Years</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="rating-filter">Min Rating</label>
+                    <select id="rating-filter" class="filter-select">
+                        <option value="">Any Rating</option>
+                        <option value="9">9+ Stars</option>
+                        <option value="8">8+ Stars</option>
+                        <option value="7">7+ Stars</option>
+                        <option value="6">6+ Stars</option>
+                        <option value="5">5+ Stars</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="type-filter">Type</label>
+                    <select id="type-filter" class="filter-select">
+                        <option value="">All Types</option>
+                        <option value="movie">Movies</option>
+                        <option value="series">Series</option>
+                        <option value="episode">Episodes</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loading Animation -->
+            <div class="loading-container" id="loading">
+                <div class="loading"></div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="error-message" style="display: none;"></div>
+
+            <!-- Movies Grid -->
+            <div class="movies-grid" id="movies-grid"></div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <button class="pagination-btn" id="prev-page">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </button>
+                <span class="page-info" id="page-info">Page 1 of 1</span>
+                <button class="pagination-btn" id="next-page">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Favorites Section -->
+        <section id="favorites-section" style="display: none;">
+            <h2 style="margin: 30px 0; text-align: center;">Your Favorite Movies</h2>
+            
+            <div class="loading-container" id="favorites-loading" style="display: none;">
+                <div class="loading"></div>
+            </div>
+
+            <div class="empty-state" id="favorites-empty">
+                <i class="fas fa-heart-broken"></i>
+                <h3>No favorites yet</h3>
+                <p>Start adding movies to your favorites by clicking the heart icon!</p>
+            </div>
+
+            <div class="movies-grid" id="favorites-grid"></div>
+        </section>
+    </main>
+
+    <!-- Movie Details Modal -->
+    <div class="modal" id="movie-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="movie-details" id="movie-details">
+                <!-- Movie details will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2023 CineScope | Powered by OMDb API</p>
+    </footer>
+
+    <script>
+        // API Configuration
+        const API_KEY = '167b844d'; // Replace with your OMDb API key
+        const API_URL = 'https://www.omdbapi.com/';
+
+        // DOM Elements
+        const searchInput = document.getElementById('search-input');
+        const searchButton = document.getElementById('search-button');
+        const moviesGrid = document.getElementById('movies-grid');
+        const favoritesGrid = document.getElementById('favorites-grid');
+        const loading = document.getElementById('loading');
+        const favoritesLoading = document.getElementById('favorites-loading');
+        const errorMessage = document.getElementById('error-message');
+        const movieModal = document.getElementById('movie-modal');
+        const movieDetails = document.getElementById('movie-details');
+        const closeModal = document.getElementById('close-modal');
+        const searchTab = document.getElementById('search-tab');
+        const favoritesTab = document.getElementById('favorites-tab');
+        const searchSection = document.getElementById('search-section');
+        const favoritesSection = document.getElementById('favorites-section');
+        const favoritesEmpty = document.getElementById('favorites-empty');
+        const pagination = document.getElementById('pagination');
+        const prevPageBtn = document.getElementById('prev-page');
+        const nextPageBtn = document.getElementById('next-page');
+        const pageInfo = document.getElementById('page-info');
+        const yearFilter = document.getElementById('year-filter');
+        const ratingFilter = document.getElementById('rating-filter');
+        const typeFilter = document.getElementById('type-filter');
+
+        // State
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentSearchTerm = '';
+        let favorites = JSON.parse(localStorage.getItem('movieFavorites')) || [];
+
+        // Initialize the app
+        function init() {
+            // Populate year filter
+            const currentYear = new Date().getFullYear();
+            for (let year = currentYear; year >= 1980; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearFilter.appendChild(option);
+            }
+
+            // Event listeners
+            searchButton.addEventListener('click', handleSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSearch();
+            });
+            closeModal.addEventListener('click', () => {
+                movieModal.style.display = 'none';
+            });
+            window.addEventListener('click', (e) => {
+                if (e.target === movieModal) {
+                    movieModal.style.display = 'none';
+                }
+            });
+            searchTab.addEventListener('click', () => {
+                setActiveTab('search');
+            });
+            favoritesTab.addEventListener('click', () => {
+                setActiveTab('favorites');
+            });
+            prevPageBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    searchMovies(currentSearchTerm, currentPage);
+                }
+            });
+            nextPageBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    searchMovies(currentSearchTerm, currentPage);
+                }
+            });
+            yearFilter.addEventListener('change', applyFilters);
+            ratingFilter.addEventListener('change', applyFilters);
+            typeFilter.addEventListener('change', applyFilters);
+
+            // Load favorites
+            displayFavorites();
+        }
+
+        // Set active tab
+        function setActiveTab(tab) {
+            if (tab === 'search') {
+                searchTab.classList.add('active');
+                favoritesTab.classList.remove('active');
+                searchSection.style.display = 'block';
+                favoritesSection.style.display = 'none';
+            } else {
+                favoritesTab.classList.add('active');
+                searchTab.classList.remove('active');
+                searchSection.style.display = 'none';
+                favoritesSection.style.display = 'block';
+                displayFavorites();
+            }
+        }
+
+        // Handle search
+        function handleSearch() {
+            const searchTerm = searchInput.value.trim();
+            if (searchTerm) {
+                currentSearchTerm = searchTerm;
+                currentPage = 1;
+                searchMovies(searchTerm, currentPage);
+            }
+        }
+
+        // Search movies
+        async function searchMovies(searchTerm, page = 1) {
+            showLoading();
+            hideError();
+            
+            try {
+                // Build query parameters
+                const params = new URLSearchParams({
+                    apikey: API_KEY,
+                    s: searchTerm,
+                    page: page
+                });
+
+                // Add filters if selected
+                if (yearFilter.value) params.append('y', yearFilter.value);
+                if (typeFilter.value) params.append('type', typeFilter.value);
+
+                const response = await fetch(`${API_URL}?${params}`);
+                const data = await response.json();
+
+                if (data.Response === 'True') {
+                    totalPages = Math.ceil(data.totalResults / 10);
+                    displayMovies(data.Search);
+                    updatePagination();
+                } else {
+                    displayError(data.Error);
+                    moviesGrid.innerHTML = '';
+                    pagination.style.display = 'none';
+                }
+            } catch (error) {
+                displayError('Failed to fetch movies. Please try again later.');
+                console.error('Error fetching movies:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Display movies
+        function displayMovies(movies) {
+            moviesGrid.innerHTML = '';
+            
+            // Apply rating filter if selected
+            const minRating = parseFloat(ratingFilter.value) || 0;
+            
+            movies.forEach(movie => {
+                // Check if movie is in favorites
+                const isFavorite = favorites.some(fav => fav.imdbID === movie.imdbID);
+                
+                const movieCard = document.createElement('div');
+                movieCard.className = 'movie-card';
+                movieCard.innerHTML = `
+                    <button class="favorite-btn ${isFavorite ? 'active' : ''}" data-id="${movie.imdbID}">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/300x450?text=No+Poster'}" 
+                         alt="${movie.Title}" class="movie-poster">
+                    <div class="movie-info">
+                        <h3 class="movie-title" title="${movie.Title}">${movie.Title}</h3>
+                        <div class="movie-meta">
+                            <span>${movie.Year}</span>
+                            <span>${movie.Type}</span>
+                        </div>
+                        <div class="movie-rating">
+                            <i class="fas fa-star"></i>
+                            <span>${movie.imdbRating || 'N/A'}</span>
+                        </div>
+                    </div>
+                `;
+                
+                // Add click event to show movie details
+                movieCard.addEventListener('click', (e) => {
+                    // Don't open details if favorite button was clicked
+                    if (!e.target.closest('.favorite-btn')) {
+                        showMovieDetails(movie.imdbID);
+                    }
+                });
+                
+                // Add click event to favorite button
+                const favoriteBtn = movieCard.querySelector('.favorite-btn');
+                favoriteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(movie.imdbID);
+                });
+                
+                moviesGrid.appendChild(movieCard);
+            });
+        }
+
+        // Show movie details
+        async function showMovieDetails(movieId) {
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_URL}?apikey=${API_KEY}&i=${movieId}&plot=full`);
+                const data = await response.json();
+                
+                if (data.Response === 'True') {
+                    displayMovieDetails(data);
+                    movieModal.style.display = 'block';
+                } else {
+                    displayError(data.Error);
+                }
+            } catch (error) {
+                displayError('Failed to fetch movie details. Please try again later.');
+                console.error('Error fetching movie details:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Display movie details in modal
+        function displayMovieDetails(movie) {
+            // Check if movie is in favorites
+            const isFavorite = favorites.some(fav => fav.imdbID === movie.imdbID);
+            
+            movieDetails.innerHTML = `
+                <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/900x400?text=No+Poster'}" 
+                     alt="${movie.Title}" class="movie-details-poster">
+                <div class="movie-details-content">
+                    <div class="movie-details-header">
+                        <div>
+                            <h2 class="movie-details-title">${movie.Title}</h2>
+                            <p class="movie-details-subtitle">${movie.Year} • ${movie.Runtime} • ${movie.Country}</p>
+                        </div>
+                        <div class="movie-details-rating">
+                            <i class="fas fa-star"></i>
+                            <span>${movie.imdbRating}</span>
+                            <span>/10</span>
+                        </div>
+                    </div>
+                    
+                    <div class="movie-details-section">
+                        <h3>Plot</h3>
+                        <p>${movie.Plot}</p>
+                    </div>
+                    
+                    <div class="movie-details-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Director</span>
+                            <span class="meta-value">${movie.Director}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Writers</span>
+                            <span class="meta-value">${movie.Writer}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Actors</span>
+                            <span class="meta-value">${movie.Actors}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Genre</span>
+                            <span class="meta-value">${movie.Genre}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Released</span>
+                            <span class="meta-value">${movie.Released}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Language</span>
+                            <span class="meta-value">${movie.Language}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Awards</span>
+                            <span class="meta-value">${movie.Awards}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="movie-details-section">
+                        <h3>Ratings</h3>
+                        <div class="movie-details-meta">
+                            ${movie.Ratings.map(rating => `
+                                <div class="meta-item">
+                                    <span class="meta-label">${rating.Source}</span>
+                                    <span class="meta-value">${rating.Value}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <button class="favorite-btn ${isFavorite ? 'active' : ''}" style="position: static; margin-top: 20px;" data-id="${movie.imdbID}">
+                        <i class="fas fa-heart"></i> ${isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
+                    </button>
+                </div>
+            `;
+            
+            // Add click event to favorite button
+            const favoriteBtn = movieDetails.querySelector('.favorite-btn');
+            favoriteBtn.addEventListener('click', () => {
+                toggleFavorite(movie.imdbID);
+                // Update the button text and state
+                const isNowFavorite = favorites.some(fav => fav.imdbID === movie.imdbID);
+                favoriteBtn.classList.toggle('active', isNowFavorite);
+                favoriteBtn.innerHTML = `<i class="fas fa-heart"></i> ${isNowFavorite ? 'Remove from Favorites' : 'Add to Favorites'}`;
+            });
+        }
+
+        // Toggle favorite
+        async function toggleFavorite(movieId) {
+            try {
+                // Check if movie is already in favorites
+                const existingIndex = favorites.findIndex(fav => fav.imdbID === movieId);
+                
+                if (existingIndex !== -1) {
+                    // Remove from favorites
+                    favorites.splice(existingIndex, 1);
+                } else {
+                    // Add to favorites - first get movie details
+                    const response = await fetch(`${API_URL}?apikey=${API_KEY}&i=${movieId}`);
+                    const data = await response.json();
+                    
+                    if (data.Response === 'True') {
+                        // Add to favorites
+                        favorites.push(data);
+                    }
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('movieFavorites', JSON.stringify(favorites));
+                
+                // Update UI
+                updateFavoriteButtons(movieId);
+                
+                // If on favorites tab, refresh the display
+                if (favoritesSection.style.display !== 'none') {
+                    displayFavorites();
+                }
+            } catch (error) {
+                displayError('Failed to update favorites. Please try again later.');
+                console.error('Error updating favorites:', error);
+            }
+        }
+
+        // Update favorite buttons
+        function updateFavoriteButtons(movieId) {
+            // Update all favorite buttons with this movie ID
+            const buttons = document.querySelectorAll(`.favorite-btn[data-id="${movieId}"]`);
+            const isFavorite = favorites.some(fav => fav.imdbID === movieId);
+            
+            buttons.forEach(button => {
+                button.classList.toggle('active', isFavorite);
+            });
+        }
+
+        // Display favorites
+        function displayFavorites() {
+            favoritesLoading.style.display = 'flex';
+            favoritesGrid.innerHTML = '';
+            
+            // Simulate loading for better UX
+            setTimeout(() => {
+                favoritesLoading.style.display = 'none';
+                
+                if (favorites.length === 0) {
+                    favoritesEmpty.style.display = 'block';
+                } else {
+                    favoritesEmpty.style.display = 'none';
+                    
+                    favorites.forEach(movie => {
+                        const movieCard = document.createElement('div');
+                        movieCard.className = 'movie-card';
+                        movieCard.innerHTML = `
+                            <button class="favorite-btn active" data-id="${movie.imdbID}">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <img src="${movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/300x450?text=No+Poster'}" 
+                                 alt="${movie.Title}" class="movie-poster">
+                            <div class="movie-info">
+                                <h3 class="movie-title" title="${movie.Title}">${movie.Title}</h3>
+                                <div class="movie-meta">
+                                    <span>${movie.Year}</span>
+                                    <span>${movie.Type}</span>
+                                </div>
+                                <div class="movie-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span>${movie.imdbRating || 'N/A'}</span>
+                                </div>
+                            </div>
+                        `;
+                        
+                        // Add click event to show movie details
+                        movieCard.addEventListener('click', (e) => {
+                            // Don't open details if favorite button was clicked
+                            if (!e.target.closest('.favorite-btn')) {
+                                showMovieDetails(movie.imdbID);
+                            }
+                        });
+                        
+                        // Add click event to favorite button
+                        const favoriteBtn = movieCard.querySelector('.favorite-btn');
+                        favoriteBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            toggleFavorite(movie.imdbID);
+                        });
+                        
+                        favoritesGrid.appendChild(movieCard);
+                    });
+                }
+            }, 500);
+        }
+
+        // Apply filters
+        function applyFilters() {
+            if (currentSearchTerm) {
+                currentPage = 1;
+                searchMovies(currentSearchTerm, currentPage);
+            }
+        }
+
+        // Update pagination
+        function updatePagination() {
+            if (totalPages > 1) {
+                pagination.style.display = 'flex';
+                pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+                prevPageBtn.disabled = currentPage === 1;
+                nextPageBtn.disabled = currentPage === totalPages;
+            } else {
+                pagination.style.display = 'none';
+            }
+        }
+
+        // Show loading
+        function showLoading() {
+            loading.style.display = 'flex';
+        }
+
+        // Hide loading
+        function hideLoading() {
+            loading.style.display = 'none';
+        }
+
+        // Display error
+        function displayError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        // Hide error
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
